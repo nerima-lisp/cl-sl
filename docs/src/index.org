@@ -1,0 +1,9 @@
+#+TITLE: cl-sl
+A Common Lisp take on the classic Unix joke command =sl= (Steam Locomotive): mistype =ls= as =sl= and, instead of a shell error, a steam locomotive runs across the terminal and exits automatically once it scrolls off screen. The locomotive art, the smoke tables, and the motion are all original to this project, and the frames are rendered live via =cl-tty-kit=. Targets SBCL only.
+
+See [[file:getting-started.org][Getting started]] to run it, or the [[file:reference/api.org][API reference]] to use it as a library.
+
+- [[file:guide/core-concepts.org][Core concepts]] -- the train/world split and how a tick advances.
+- [[file:reference/architecture.org][Architecture]] -- the source tree and the pure-logic/real-I/O boundary.
+- [[file:project/migration-v1.org][Migrating to v1.0.0]] -- the public symbols v1.0.0 removes, and what to use instead.
+- [[file:project/development.org][Development]] -- building, testing, and contributing.

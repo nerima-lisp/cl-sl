@@ -3,7 +3,7 @@
 ;;; `load`, an editor evaluating the buffer, flake.nix parsing :version --
 ;;; the file is read in whatever package happens to be current, and an
 ;;; unqualified `defsystem` then fails to read at all. See
-;;; docs/src/reference/architecture.md for the system layout.
+;;; docs/src/reference/architecture.org for the system layout.
 (in-package #:asdf-user)
 
 (defsystem "cl-sl"
@@ -60,7 +60,7 @@ tables, and the motion are original to this repository. SBCL only."
   ;; Keep the library system loadable without command-line parsing or process
   ;; exit behavior. The executable lives in CL-SL/CLI below.
   ;; Mandatory. Without it `asdf:test-system "cl-sl"` succeeds while running
-  ;; zero tests. See docs/src/project/development.md.
+  ;; zero tests. See docs/src/project/development.org.
   :in-order-to ((test-op (test-op "cl-sl/test"))))
 
 (defsystem "cl-sl/cli"
@@ -105,7 +105,7 @@ tables, and the motion are original to this repository. SBCL only."
   ;; t/render-test.lisp build KEY-EVENTs and fixture SCREENs from it directly;
   ;; see t/package.lisp). It is already the main system's own dependency, at
   ;; the same layer, so this stays within the test-only dependency policy in
-  ;; docs/src/project/development.md.
+  ;; docs/src/project/development.org.
   :depends-on ("cl-sl" "cl-sl/cli" "cl-weave" "cl-tty-kit")
   :pathname "t"
   :serial t

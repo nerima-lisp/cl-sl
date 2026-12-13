@@ -1,6 +1,6 @@
 ;;;; t/helpers-matchers.lisp -- domain-specific cl-weave matchers for cl-sl's
 ;;;; own tests. Not a test file itself (hence the `helpers-' prefix rather
-;;;; than `-test'); see docs/src/project/development.md for the test layout.
+;;;; than `-test'); see docs/src/project/development.org for the test layout.
 ;;;;
 ;;;; Registering DEFMATCHER lets a sprite-dimension comparison read in the
 ;;;; domain's own vocabulary -- "this frame group is dimensionally uniform" --

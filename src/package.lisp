@@ -7,7 +7,7 @@
 ;;;; argument parsing or exit behavior attached to it.
 ;;;;
 ;;;; The package boundary follows the import-only convention documented in
-;;;; docs/src/reference/architecture.md; the outsize import list below is
+;;;; docs/src/reference/architecture.org; the outsize import list below is
 ;;;; deliberate, not an oversight.
 (in-package #:cl-user)
 

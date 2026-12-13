@@ -10,7 +10,20 @@
     # this repository's entire required-output table, so none of it is
     # spelled out here and none of it can drift from the other repositories.
     cl-nix-forge = {
-      url = "github:nerima-lisp/cl-nix-forge/v0.5.0";
+      url = "github:nerima-lisp/cl-nix-forge/v0.8.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      # cl-nix-forge builds the docs site from an `orgsite` input, and this
+      # repository passes it one below. Following it through, rather than
+      # letting cl-nix-forge fetch its own orgsite, keeps one orgsite in the
+      # lock instead of two that can drift apart.
+      inputs.orgsite.follows = "orgsite";
+    };
+
+    # The site generator, pinned to a release tag. `mkPackageFlake` gives it
+    # to the preset as `docs.orgsite`, which is how `packages.docs` and
+    # `checks.docs` are built.
+    orgsite = {
+      url = "github:nerima-lisp/orgsite/v0.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -19,7 +32,7 @@
     # would break this repo's CI without warning the moment upstream pushes
     # to main. `flake = false`: only the source tree is needed (to build a
     # `lispDerivation` below), never these repos' own flake outputs -- see
-    # docs/src/project/development.md for the dependency policy.
+    # docs/src/project/development.org for the dependency policy.
     cl-tty-kit = {
       url = "github:nerima-lisp/cl-tty-kit/v1.5.0";
       flake = false;
@@ -37,7 +50,7 @@
     # lispDerivation calls a lispDependencies list (see `lispDependencies`
     # below) -- flattening every sibling into this repository's own list
     # would not reach a nested build. See the dependency policy in
-    # docs/src/project/development.md.
+    # docs/src/project/development.org.
     cl-codec-kit = {
       url = "github:nerima-lisp/cl-codec-kit/v0.5.0";
       flake = false;
@@ -90,6 +103,7 @@
       self,
       nixpkgs,
       cl-nix-forge,
+      orgsite,
       cl-tty-kit,
       cl-cli,
       cl-boundary-kit,
@@ -106,7 +120,7 @@
       # machine. Every per-system output -- packages, checks, apps AND devShells
       # -- comes from this one list, so leaving aarch64-darwin out takes `nix
       # build` and `nix develop` off the development machine as well. See
-      # docs/src/reference/architecture.md for the supported system boundary.
+      # docs/src/reference/architecture.org for the supported system boundary.
       # aarch64-linux and x86_64-darwin are nobody's verification and are not
       # declared.
       systems = [
@@ -220,7 +234,12 @@
         lispSystem = "cl-sl/cli";
       };
 
+      # docs/orgsite.org plus docs/src/, rendered by orgsite, whose pin is an
+      # input above. `checks.docs` comes with it: a broken link, a page the nav
+      # does not list, or an unsupported heading level fails `nix flake check`
+      # instead of a deploy after the merge.
       docs.root = ./docs;
+      docs.orgsite = orgsite;
 
       # ONE treefmt evaluation drives both `nix fmt` and `checks.formatting`.
       # Scope stays the preset's default of Nix only.
@@ -278,9 +297,9 @@
             # compares the prose against the source directly.
             #
             # It cannot reuse `ctx.src`. `mkLispSource` is an ALLOWLIST of
-            # `.asd`/`.lisp`, so the whole `docs/` tree and README.md are
+            # `.asd`/`.lisp`, so the whole `docs/` tree and README.org are
             # absent from it by construction -- a check built on `ctx.src`
-            # would find no markdown and pass vacuously. The fileset below is
+            # would find no prose and pass vacuously. The fileset below is
             # this check's own, and stays narrow in the other direction too: a
             # docs edit must not invalidate the package build, nor a source
             # edit the docs build.
@@ -309,12 +328,12 @@
             # `src/*.lisp` IS scanned, by the fileset AND by the retired-term
             # pass below. The provenance claim about the art now lives in the
             # header comment of src/art-train-data.lisp, not in prose, so a
-            # scan that stopped at markdown would pass an upstream art table
+            # scan that stopped at prose would pass an upstream art table
             # reintroduced under an honest attribution comment.
             #
             # RUNNING THIS: verify with `nix build 'path:.#checks...'`, not
             # `.#`. Nix excludes untracked files from a dirty git tree, so a
-            # newly added `src/*.lisp` that architecture.md already documents
+            # newly added `src/*.lisp` that architecture.org already documents
             # is invisible under `.#` and this gate reports it as missing --
             # a false positive whose cause is git, not the docs. Either use
             # `path:` or get the file tracked.
@@ -323,9 +342,9 @@
                 checkSource = lib.fileset.toSource {
                   root = ./.;
                   fileset = lib.fileset.unions [
-                    (lib.fileset.fileFilter (file: file.hasExt "md") ./docs)
+                    (lib.fileset.fileFilter (file: file.hasExt "org") ./docs)
                     (lib.fileset.fileFilter (file: file.hasExt "lisp") ./src)
-                    ./README.md
+                    ./README.org
                     ./cl-sl.asd
                   ];
                 };
@@ -345,16 +364,17 @@
                   # next:
                   #
                   #   1. the :export clause of src/package.lisp against the
-                  #      cl-sl: symbols written in docs/src/reference/api.md,
+                  #      cl-sl: symbols written in docs/src/reference/api.org,
                   #      in BOTH directions;
                   #   2. the absence of the retired upstream-attribution
-                  #      vocabulary from README.md, cl-sl.asd, every page under
-                  #      docs/, AND every src/*.lisp -- the source headers are
-                  #      where the provenance claim about the art actually
-                  #      lives, so leaving them out let an honest-looking
-                  #      attribution comment carry upstream art past the gate;
+                  #      vocabulary from README.org, cl-sl.asd, every page
+                  #      under docs/, AND every src/*.lisp -- the source
+                  #      headers are where the provenance claim about the art
+                  #      actually lives, so leaving them out let an
+                  #      honest-looking attribution comment carry upstream art
+                  #      past the gate;
                   #   3. the src/*.lisp files
-                  #      docs/src/reference/architecture.md enumerates against
+                  #      docs/src/reference/architecture.org enumerates against
                   #      the files that actually exist;
                   #   4. every entry of coverage-exclude-pathnames against the
                   #      files that actually exist.
@@ -427,30 +447,30 @@
                               no_chdir => 1,
                               wanted   => sub {
                                   push @prose, $File::Find::name
-                                    if -f $File::Find::name && /\.md\z/;
+                                    if -f $File::Find::name && /\.org\z/;
                               },
                           },
                           "$root/docs"
                       );
                   }
-                  push @prose, "$root/README.md"  if -f "$root/README.md";
+                  push @prose, "$root/README.org"  if -f "$root/README.org";
                   push @prose, "$root/cl-sl.asd"  if -f "$root/cl-sl.asd";
                   @prose = sort @prose;
 
-                  bail("no prose files found: no markdown under docs/, no README.md, no cl-sl.asd") unless @prose;
+                  bail("no prose files found: no Org under docs/, no README.org, no cl-sl.asd") unless @prose;
                   bail("only " . scalar(@prose) . " prose files found; docs/ alone has never had fewer than 5")
                     if @prose < 5;
-                  bail("README.md is absent from the checked source") unless -f "$root/README.md";
+                  bail("README.org is absent from the checked source") unless -f "$root/README.org";
                   bail("cl-sl.asd is absent from the checked source") unless -f "$root/cl-sl.asd";
 
                   # The retired-vocabulary pass (2) runs over a WIDER set than
                   # the prose: every src/*.lisp as well. A provenance claim is
                   # not confined to prose -- the one this project actually
                   # makes is a header comment in src/art-train-data.lisp -- and
-                  # a scan that reads only markdown would wave through an
+                  # a scan that reads only prose would wave through an
                   # upstream art table reintroduced with a truthful credit
                   # comment above it. Comparison (1) still reads only
-                  # package.lisp and (3) only architecture.md; this widening is
+                  # package.lisp and (3) only architecture.org; this widening is
                   # local to (2).
                   my @vocabulary_scan = (@prose, map { "$root/src/$_" } @src_lisp);
 
@@ -480,7 +500,7 @@
                     . scalar(@exclusions)
                     . " coverage exclusions\n";
 
-                  # ----------------------- (1) exported symbols vs. api.md
+                  # ----------------------- (1) exported symbols vs. api.org
 
                   my $pkg_path = "$root/src/package.lisp";
                   bail("src/package.lisp is absent") unless -f $pkg_path;
@@ -519,27 +539,36 @@
                         . " symbols; the public API has never been smaller than 20")
                     if keys %exported < 20;
 
-                  my $api_path = "$root/docs/src/reference/api.md";
-                  bail("docs/src/reference/api.md is absent") unless -f $api_path;
+                  my $api_path = "$root/docs/src/reference/api.org";
+                  bail("docs/src/reference/api.org is absent") unless -f $api_path;
 
                   my $api = slurp($api_path);
                   my %documented;
-                  $documented{ lc $1 } = 1 while $api =~ /\bcl-sl:($SYMBOL)/g;
+                  while ($api =~ /\bcl-sl:($SYMBOL)/g) {
+                      # An Org code span closes with its own `=` (or `~`),
+                      # which $SYMBOL accepts, so the delimiter is stripped
+                      # before the set comparison. Without this every symbol
+                      # the page writes as =cl-sl:run= would enter the set as
+                      # `run=`, and the comparison would fail on all of them.
+                      my $sym = lc $1;
+                      $sym =~ s/[=~]\z//;
+                      $documented{$sym} = 1;
+                  }
 
-                  bail("docs/src/reference/api.md mentions no cl-sl: symbol at all") unless keys %documented;
+                  bail("docs/src/reference/api.org mentions no cl-sl: symbol at all") unless keys %documented;
 
                   print "exported symbols: "
                     . scalar(keys %exported)
-                    . ", api.md cl-sl: symbols: "
+                    . ", api.org cl-sl: symbols: "
                     . scalar(keys %documented) . "\n";
 
                   for my $sym (sort keys %exported) {
                       fail("exported but undocumented: cl-sl:$sym is in src/package.lisp :export, "
-                            . "absent from docs/src/reference/api.md")
+                            . "absent from docs/src/reference/api.org")
                         unless $documented{$sym};
                   }
                   for my $sym (sort keys %documented) {
-                      fail("documented but not exported: docs/src/reference/api.md writes cl-sl:$sym, "
+                      fail("documented but not exported: docs/src/reference/api.org writes cl-sl:$sym, "
                             . "absent from src/package.lisp :export")
                         unless $exported{$sym};
                   }
@@ -663,26 +692,26 @@
                   bail("the retired-vocabulary scan matched no patterns because the list is empty")
                     unless @retired;
 
-                  # --------------- (3) architecture.md vs. the real src tree
+                  # --------------- (3) architecture.org vs. the real src tree
 
-                  my $arch_path = "$root/docs/src/reference/architecture.md";
-                  bail("docs/src/reference/architecture.md is absent") unless -f $arch_path;
+                  my $arch_path = "$root/docs/src/reference/architecture.org";
+                  bail("docs/src/reference/architecture.org is absent") unless -f $arch_path;
 
                   my $arch = slurp($arch_path);
                   my %listed;
                   $listed{$1} = 1 while $arch =~ m{\bsrc/([A-Za-z0-9_+.-]*\.lisp)}g;
 
-                  bail("docs/src/reference/architecture.md names no src/*.lisp file") unless keys %listed;
+                  bail("docs/src/reference/architecture.org names no src/*.lisp file") unless keys %listed;
 
-                  print "architecture.md lists " . scalar(keys %listed) . " src/*.lisp files\n";
+                  print "architecture.org lists " . scalar(keys %listed) . " src/*.lisp files\n";
 
                   my %present = map { $_ => 1 } @src_lisp;
 
                   for my $file (sort keys %listed) {
-                      fail("architecture.md documents src/$file, which does not exist") unless $present{$file};
+                      fail("architecture.org documents src/$file, which does not exist") unless $present{$file};
                   }
                   for my $file (@src_lisp) {
-                      fail("src/$file exists but architecture.md does not document it") unless $listed{$file};
+                      fail("src/$file exists but architecture.org does not document it") unless $listed{$file};
                   }
 
                   # ------------ (4) coverage exclusions vs. the real src tree

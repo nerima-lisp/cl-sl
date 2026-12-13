@@ -158,7 +158,7 @@
 
 (describe "the defaults the --help text and the docs publish"
   ;; +DEFAULT-FPS+ is quoted verbatim in MAKE-SL-APP's --fps description
-  ;; ("default 25") and in docs/src/getting-started.md; +DEFAULT-WIDTH+ and
+  ;; ("default 25") and in docs/src/getting-started.org; +DEFAULT-WIDTH+ and
   ;; +DEFAULT-HEIGHT+ are the fallback the same docs promise when the terminal
   ;; size cannot be detected. Every other test reads these constants on both
   ;; sides of its assertion, so all three could be changed to anything at all

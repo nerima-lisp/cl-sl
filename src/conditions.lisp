@@ -2,7 +2,7 @@
 ;;;;
 ;;;; Every condition this package signals derives from SL-ERROR, so a caller
 ;;;; can catch all of them with one HANDLER-CASE clause. See
-;;;; docs/src/reference/conditions.md for the hierarchy.
+;;;; docs/src/reference/conditions.org for the hierarchy.
 (in-package #:cl-sl)
 
 (define-condition sl-error (error) ()
