@@ -34,12 +34,12 @@
     # `lispDerivation` below), never these repos' own flake outputs -- see
     # docs/src/project/development.org for the dependency policy.
     cl-tty-kit = {
-      url = "github:nerima-lisp/cl-tty-kit/v1.5.0";
+      url = "github:nerima-lisp/cl-tty-kit/v1.10.0";
       flake = false;
     };
 
     cl-cli = {
-      url = "github:nerima-lisp/cl-cli/v1.3.0";
+      url = "github:nerima-lisp/cl-cli/v1.5.0";
       flake = false;
     };
 
@@ -67,17 +67,17 @@
     };
 
     cl-date-kit = {
-      url = "github:nerima-lisp/cl-date-kit/v1.0.0";
+      url = "github:nerima-lisp/cl-date-kit/v1.2.0";
       flake = false;
     };
 
     cl-concurrent-kit = {
-      url = "github:nerima-lisp/cl-concurrent-kit/v0.6.1";
+      url = "github:nerima-lisp/cl-concurrent-kit/v0.8.0";
       flake = false;
     };
 
     cl-weave = {
-      url = "github:nerima-lisp/cl-weave/v1.3.0";
+      url = "github:nerima-lisp/cl-weave/v1.7.0";
       flake = false;
     };
 
@@ -88,7 +88,7 @@
     # v1.5.0 publishes the lint library for the development and CI systems
     # declared below.
     paredit-cli = {
-      url = "github:nerima-lisp/paredit-cli/v1.5.0";
+      url = "github:nerima-lisp/paredit-cli/v1.7.5";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
